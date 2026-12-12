@@ -1,11 +1,12 @@
+[README.md](https://github.com/user-attachments/files/36262958/README.md)
 # IoT Internship Project: Factory Machine Monitoring
 
 **Author:** Debalina Patra
 **Branch:** Diploma in Electronics & Telecommunication Engineering (ETCE), 2nd Year
 **College:** Women's Polytechnic, Chandernagar
-**Internship:** Yuva Intern (Weeks 1 to 5)
+**Internship:** Yuva Intern (Weeks 1 to 6)
 
-This repository contains the simulation code and reports for a Factory Machine Monitoring System built with ESP32 boards in the Wokwi online simulator. In Weeks 1 to 4 data is sent with MQTT through the public broker `broker.hivemq.com`. Week 5 adds a security assessment of the system.
+This repository contains the simulation code and reports for a Factory Machine Monitoring System built with ESP32 boards in the Wokwi online simulator. In Weeks 1 to 4 data is sent with MQTT through the public broker `broker.hivemq.com`. Week 5 adds a security assessment of the system, and Week 6 optimizes the whole system.
 
 ## Contents
 
@@ -15,6 +16,7 @@ This repository contains the simulation code and reports for a Factory Machine M
 | `week3-protocol-simulation` | Simulating IoT communication protocols (MQTT) | `node.ino`, `responder.ino`, report (.docx) |
 | `week4-interoperability-testing` | Device integration and interoperability testing | `sensor.ino`, `edge.ino`, `actuator.ino`, report (.docx) |
 | `week5-security-assessment` | IoT security implementation and vulnerability assessment | `security_sim.ino`, report (.docx), `screenshots/` |
+| `week6-optimization` | System optimization and final project synthesis | `optimization_sim.py`, `make_charts.py`, `results.csv`, `sim_output.txt`, report (.docx) |
 
 Week 1 (Designing a Scalable IoT Architecture) is a design report with a Wokwi simulation of one sensor node publishing to MQTT.
 
@@ -62,6 +64,15 @@ Week 1 (Designing a Scalable IoT Architecture) is a design report with a Wokwi s
 - `screenshots/` has the Wokwi output of both runs.
 - Run it twice: first with `SECURITY 0`, then change to `SECURITY 1`, and compare the Serial Monitor output.
 
+## Week 6: System optimization and final project synthesis
+
+- `optimization_sim.py` is a discrete-event simulation (Python) that compares the factory monitoring system **before** and **after** optimization.
+- Before: every reading uses the broker three times (data, command, status), fixed 3 s retry, every reading is sent, radio always on.
+- After: report by exception, an area gateway (one per 20 machines) with local fan control and 1 s batching, retry with exponential back-off, store and forward during outages, low-power settings.
+- Tests: load (20 to 200 nodes), packet loss (5, 15, 30 %), 10 s broker outage, and an ablation test that removes one optimization at a time.
+- Run it: `python3 optimization_sim.py` (writes `results.csv`, about 5 seconds), then `python3 make_charts.py` for the charts used in the report. No extra Python packages are needed except `matplotlib` for the charts.
+- `sim_output.txt` is the console output of the run used in the report.
+
 ## How to run
 
 1. Open https://wokwi.com and start a new **ESP32** project.
@@ -74,3 +85,4 @@ Week 1 (Designing a Scalable IoT Architecture) is a design report with a Wokwi s
 - The public broker and port 1883 are used only for testing and are not encrypted. A real system should use a private broker with TLS (port 8883) and a user name and password.
 - Week 5 uses fixed keys written in the code for the simulation only. A real device needs protected key storage.
 - All results come from simulation. Timing values depend on the speed of the Wokwi simulation in the browser.
+- Week 6 results come from a model with assumed parameters (delays, broker speed, ESP32 current), so the comparison before and after is the useful result, not the exact numbers. The optimizations have not been tested on real hardware.
